@@ -10,7 +10,7 @@ Un générateur web ultra-simple pour créer de fausses identités en un clic, p
 - Garde un historique local des 5 derniers profils dans le navigateur
 
 ## Accès en ligne
-`https://<zaraksh>.github.io/createur-fausses-identites-facile/`
+`https://github.com/zaraksh/createur-fausses-identites-facile`
 
 ## À savoir
 - Fonctionne sans serveur (un seul `index.html`) et nécessite une connexion internet pour l'API.
