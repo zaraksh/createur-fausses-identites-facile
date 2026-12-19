@@ -8,7 +8,7 @@ Outil autonome en un seul fichier `index.html` pour générer des profils fictif
 3. Double-clique sur le fichier `index.html` téléchargé pour l'ouvrir dans ton navigateur.
 
 ## Ce que ça fait
-- Génère un profil complet en direct (nom, pseudo, naissance, adresse, mot de passe)
+- Génère un profil complet en direct (nom, pseudo, email, naissance, adresse, téléphone, carte bancaire, mot de passe)
 - Ouvre directement la boîte YOPmail liée au profil généré
 - Donne des raccourcis rapides vers des sites de numéros SMS et un générateur de cartes
 - Exporte en un clic en `.txt`, `.json`, `.csv`, `.md` et `.yaml`
