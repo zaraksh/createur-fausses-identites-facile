@@ -1,16 +1,18 @@
 # Créer de fausses identités facilement
 
-Un générateur web ultra-simple pour créer de fausses identités en un clic, pratique pour les inscriptions, les essais gratuits, les tests de formulaires et la gestion de mots de passe.
+Un générateur ultra-simple pour créer de fausses identités en un clic, pratique pour les inscriptions, les essais gratuits, les tests de formulaires et la gestion de mots de passe.
+
+## Installation et utilisation
+1. Clique sur `index.html` dans ce dépôt.
+2. Clique sur **Download raw file** (ou l'icône de téléchargement en haut à droite).
+3. Double-clique sur le fichier `index.html` téléchargé pour l'ouvrir dans ton navigateur.
 
 ## Ce que ça fait
-- Génère un profil complet en direct (nom, pseudo, adresse mail, naissance, adresse, numero de théléphone, carte bancaire, mot de passe)
+- Génère un profil complet en direct (nom, pseudo, naissance, adresse, mot de passe)
 - Ouvre directement la boîte YOPmail liée au profil généré
 - Donne des raccourcis rapides vers des sites de numéros SMS et un générateur de cartes
 - Exporte en un clic en `.txt`, `.json`, `.csv`, `.md` et `.yaml`
 - Garde un historique local des 5 derniers profils dans le navigateur
-
-## Accès en ligne
-`https://github.com/zaraksh/createur-fausses-identites-facile`
 
 ## À savoir
 - Fonctionne sans serveur (un seul `index.html`) et nécessite une connexion internet pour l'API.
