@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Générateur de faux profil — Studio</title>
+<style>
+:root{
+  --bg:#070b14;
+  --panel:rgba(15,23,42,.74);
+  --panel-2:rgba(30,41,59,.55);
+  --border:rgba(148,163,184,.16);
+  --border-hi:rgba(56,189,248,.55);
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --ok:#34d399;
+}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif}
+html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 500px at 12% -8%, rgba(56,189,248,.22), transparent 60%),
+    radial-gradient(780px 460px at 92% 6%, rgba(129,140,248,.2), transparent 58%),
+    radial-gradient(640px 420px at 50% 105%, rgba(14,165,233,.12), transparent 62%);
+}
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(to right, rgba(148,163,184,.05) 1px, transparent 1px),
+                   linear-gradient(to bottom, rgba(148,163,184,.05) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse at 50% 25%, #000 35%, transparent 82%);
+}
+
+.wrap{width:100%;max-width:820px;margin:0 auto;padding:34px 16px 64px}
+header{text-align:center;margin-bottom:24px}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);
+  color:#7dd3fc;font-size:.76rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  margin-bottom:12px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+h1{
+  margin:0 0 8px;font-size:clamp(1.75rem,4vw,2.35rem);font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(135deg,#fff 20%,#7dd3fc 62%,#c4b5fd 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{margin:0;color:var(--muted);font-size:.93rem}
+
+.controls{
+  background:var(--panel);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:18px;padding:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,.45);margin-bottom:14px;
+}
+.bar{display:grid;grid-template-columns:1fr 1.35fr auto;gap:10px;margin-bottom:12px}
+@media(max-width:640px){.bar{grid-template-columns:1fr}}
+
+select,input[type=number]{
+  border-radius:11px;border:1px solid var(--border);
+  background:rgba(2,6,23,.72);color:var(--text);font-size:.92rem;
+  transition:border-color .18s,box-shadow .18s;
+}
+select{padding:11px 13px;width:100%;cursor:pointer}
+select:focus,input[type=number]:focus{outline:none;border-color:var(--border-hi);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+
+.primary{
+  padding:11px 20px;border-radius:11px;border:0;cursor:pointer;
+  font-weight:800;font-size:.94rem;color:#04101d;
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  box-shadow:0 8px 24px rgba(56,189,248,.28);
+  transition:transform .14s,box-shadow .18s,filter .18s;
+}
+.primary:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 12px 28px rgba(56,189,248,.38)}
+.primary:active:not(:disabled){transform:translateY(0)}
+.primary:disabled{opacity:.6;cursor:wait}
+
+.pwd-box{
+  background:var(--panel-2);border:1px solid var(--border);border-radius:13px;
+  padding:12px 14px;
+}
+.pwd-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.pwd-l{display:flex;align-items:center;gap:9px;flex:1;min-width:220px;font-size:.88rem;color:#cbd5e1}
+.pwd-l input[type=number]{width:68px;padding:6px;text-align:center;font-family:ui-monospace,monospace;font-weight:700}
+.pwd-l input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+.opts{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:#cbd5e1}
+.opts label{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+
+.actions{display:grid;grid-template-columns:1.2fr repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+@media(max-width:700px){.actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.secondary{
+  padding:10px 10px;border-radius:12px;cursor:pointer;
+  background:var(--panel);backdrop-filter:blur(12px);
+  border:1px solid var(--border);color:var(--text);font-weight:600;font-size:.84rem;
+  transition:border-color .18s,transform .14s,background .18s;white-space:nowrap;
+}
+.secondary:hover{border-color:var(--border-hi);background:rgba(30,41,59,.8);transform:translateY(-1px)}
+
+.status{text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:14px;min-height:18px}
+
+.card{
+  background:var(--panel);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:18px;
+  padding:6px 18px;margin-bottom:14px;
+  box-shadow:0 14px 36px rgba(0,0,0,.32);
+  transition:border-color .2s;
+}
+.card:hover{border-color:rgba(148,163,184,.28)}
+.head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0 10px;border-bottom:1px solid var(--border);
+  font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#7dd3fc;
+}
+
+.row{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1);
+  animation:fadeIn .26s ease;
+}
+.row:last-child{border:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.lbl{font-size:.75rem;color:var(--muted);margin-bottom:3px}
+.val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.93rem;color:#f1f5f9;word-break:break-all}
+
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.mini{
+  background:rgba(2,6,23,.72);color:#e2e8f0;
+  border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;font-size:.78rem;font-weight:600;
+  cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:border-color .16s,color .16s,transform .12s,background .16s;
+}
+.mini:hover{border-color:var(--border-hi);color:#fff;transform:translateY(-1px)}
+.mini.acc{border-color:rgba(56,189,248,.45);color:#7dd3fc;background:rgba(56,189,248,.08)}
+.mini.acc:hover{background:rgba(56,189,248,.18)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;padding:12px 0}
+.lnk{
+  display:block;text-align:center;text-decoration:none;
+  background:rgba(2,6,23,.65);color:#e2e8f0;
+  border:1px solid var(--border);border-radius:11px;
+  padding:10px 12px;font-size:.86rem;font-weight:600;
+  transition:border-color .18s,color .18s,transform .14s,box-shadow .18s;
+}
+.lnk:hover{border-color:var(--border-hi);color:#7dd3fc;transform:translateY(-1px);box-shadow:0 8px 20px rgba(56,189,248,.14)}
+
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.1);font-size:.87rem}
+.hrow:last-child{border:0}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(18px);
+  background:rgba(15,23,42,.92);backdrop-filter:blur(12px);
+  border:1px solid rgba(56,189,248,.5);color:#f8fafc;
+  padding:10px 16px;border-radius:999px;font-size:.85rem;font-weight:600;
+  box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="pill"><span class="dot"></span>Live Studio</div>
+    <h1>Générateur de faux profil</h1>
+    <p class="sub">Identités dynamiques, mot de passe sur mesure, boîtes mail &amp; accès rapides.</p>
+  </header>
+
+  <section class="controls">
+    <div class="bar">
+      <select id="gender">
+        <option value="random">Genre : Aléatoire</option>
+        <option value="male">Genre : Homme</option>
+        <option value="female">Genre : Femme</option>
+      </select>
+      <select id="country"></select>
+      <button class="primary" id="btnGen" type="button" onclick="gen()">Créer</button>
+    </div>
+
+    <div class="pwd-box">
+      <div class="pwd-top">
+        <div class="pwd-l">
+          <label for="pn">Mdp :</label>
+          <input id="pn" type="number" inputmode="numeric" min="4" max="64" value="16" oninput="onNumInput(this.value)" onchange="commitNum(this.value)" onblur="commitNum(this.value)">
+          <input id="pr" type="range" min="4" max="64" value="16" oninput="onRangeInput(this.value)">
+        </div>
+        <div class="opts">
+          <label><input id="u" type="checkbox" checked> Maj</label>
+          <label><input id="num" type="checkbox" checked> Chiffres</label>
+          <label><input id="s" type="checkbox" checked> Symboles</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="secondary" type="button" onclick="copyAll(this)">Tout copier</button>
+    <button class="secondary" type="button" onclick="dlFormat('txt')">.TXT</button>
+    <button class="secondary" type="button" onclick="dlFormat('json')">.JSON</button>
+    <button class="secondary" type="button" onclick="dlFormat('csv')">.CSV</button>
+    <button class="secondary" type="button" onclick="dlFormat('md')">.MD</button>
+    <button class="secondary" type="button" onclick="dlFormat('yaml')">.YAML</button>
+  </div>
+
+  <div class="status" id="status">Initialisation...</div>
+
+  <section class="card"><div class="head"><span>Identité fictive</span></div><div id="profile"></div></section>
+
+  <section class="card"><div class="head"><span>Email temporaire</span></div><div class="grid">
+    <a class="lnk" href="https://emailnator.com" target="_blank" rel="noopener">Emailnator</a>
+    <a class="lnk" href="https://temp-mail.org/fr/" target="_blank" rel="noopener">Temp-Mail.org</a>
+    <a class="lnk" id="ym" href="https://yopmail.com/fr/" target="_blank" rel="noopener">YOPmail</a>
+    <a class="lnk" href="https://temp-mail.io/fr" target="_blank" rel="noopener">Temp-Mail.io</a>
+  </div></section>
+
+  <section class="card"><div class="head"><span>Numéro temporaire (SMS)</span></div><div class="grid">
+    <a class="lnk" href="https://receive-smss.com/" target="_blank" rel="noopener">Receive SMSs</a>
+    <a class="lnk" href="https://quackr.io/temporary-numbers" target="_blank" rel="noopener">Quackr</a>
+    <a class="lnk" href="https://onlinesim.io/fr" target="_blank" rel="noopener">OnlineSIM</a>
+    <a class="lnk" href="https://fr.mytempsms.com/receive-sms-online/country.html" target="_blank" rel="noopener">MyTempSMS</a>
+  </div></section>
+
+  <section class="card"><div class="head"><span>Carte bancaire</span></div><div class="grid">
+    <a class="lnk" href="https://www.vccgenerator.org/fr/" target="_blank" rel="noopener">VCC Generator</a>
+  </div></section>
+
+  <section class="card">
+    <div class="head"><span>Historique</span><button class="mini" type="button" onclick="clrH()">Effacer</button></div>
+    <div id="hist"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Copié</div>
+
+<script>
+const NAT_MAP=[
+  ["FR","France"],["AU","Australie"],["BR","Brésil"],["CA","Canada"],["CH","Suisse"],
+  ["DE","Allemagne"],["DK","Danemark"],["ES","Espagne"],["FI","Finlande"],["GB","Royaume-Uni"],
+  ["IE","Irlande"],["IN","Inde"],["IR","Iran"],["MX","Mexique"],["NL","Pays-Bas"],
+  ["NO","Norvège"],["NZ","Nouvelle-Zélande"],["RS","Serbie"],["TR","Turquie"],["UA","Ukraine"],["US","États-Unis"]
+];
+const PHONE_SITES=[
+  ["Receive SMSs","https://receive-smss.com/"],
+  ["Quackr","https://quackr.io/temporary-numbers"],
+  ["MyTempSMS","https://fr.mytempsms.com/receive-sms-online/country.html"]
+];
+const CARD_SITES=[
+  ["Ouvrir","https://www.vccgenerator.org/fr/"]
+];
+const cs=document.getElementById("country");
+NAT_MAP.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=`${n} (${k})`;cs.appendChild(o)});
+
+let hist=[],cur=[],curMeta={},toastTimer=null;
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const sl=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),1500);
+}
+
+function onRangeInput(v){
+  const n=Math.max(4,Math.min(64,parseInt(v,10)||16));
+  document.getElementById("pn").value=String(n);
+}
+function onNumInput(v){
+  if(v==="")return;
+  const parsed=parseInt(v,10);
+  if(Number.isNaN(parsed))return;
+  document.getElementById("pr").value=String(Math.max(4,Math.min(64,parsed)));
+}
+function commitNum(v){
+  const parsed=parseInt(v,10);
+  const n=Number.isNaN(parsed)?16:Math.max(4,Math.min(64,parsed));
+  document.getElementById("pn").value=String(n);
+  document.getElementById("pr").value=String(n);
+  return n;
+}
+function pwd(){
+  const n=commitNum(document.getElementById("pn").value);
+  let p="abcdefghijklmnopqrstuvwxyz";
+  if(u.checked)p+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if(num.checked)p+="0123456789";
+  if(s.checked)p+="!@#$%&*_-";
+  let o="";
+  for(let i=0;i<n;i++)o+=p[Math.floor(Math.random()*p.length)];
+  return o;
+}
+function cp(t,b,lbl){
+  navigator.clipboard?.writeText(t).catch(()=>{});
+  showToast(lbl);
+  if(b){const old=b.textContent;b.textContent=lbl;setTimeout(()=>b.textContent=old,1100)}
+}
+
+async function fetchUser(gender,nat){
+  const params=new URLSearchParams({nat});
+  if(gender!=="random")params.set("gender",gender);
+  const res=await fetch(`https://randomuser.me/api/?${params.toString()}`,{cache:"no-store"});
+  if(!res.ok)throw new Error("API");
+  const data=await res.json();
+  if(!data.results||!data.results[0])throw new Error("Vide");
+  return data.results[0];
+}
+
+function renderProfileList(list){
+  const el=document.getElementById("profile");el.innerHTML="";
+  list.forEach(([l,v,links,canCopy=true])=>{
+    const d=document.createElement("div");d.className="row";
+    d.innerHTML=`<div><div class="lbl">${l}</div><div class="val">${v}</div></div>`;
+    const bs=document.createElement("div");bs.className="btns";
+    if(Array.isArray(links)){
+      links.forEach(([label,href])=>{
+        const a=document.createElement("a");
+        a.className="mini acc";a.href=href;a.target="_blank";a.rel="noopener";a.textContent=label;
+        bs.appendChild(a);
+      });
+    }
+    if(canCopy){
+      const b=document.createElement("button");b.className="mini";b.type="button";b.textContent="Copier";b.onclick=()=>cp(v,b,"Copié !");
+      bs.appendChild(b);
+    }
+    d.appendChild(bs);el.appendChild(d);
+  });
+}
+
+async function gen(){
+  const btn=document.getElementById("btnGen");
+  const st=document.getElementById("status");
+  btn.disabled=true;
+  st.textContent="Génération en direct...";
+  try{
+    const nat=cs.value;
+    const countryLabel=cs.options[cs.selectedIndex].text.replace(/\s*\([A-Z]{2}\)$/,"");
+    const uApi=await fetchUser(gender.value,nat);
+    const fn=uApi.name.first,ln=uApi.name.last;
+    const baseUser=sl(uApi.login?.username||`${fn}.${ln}`)||`${sl(fn)}.${sl(ln)}`;
+    const usr=`${baseUser.slice(0,18)}${ri(10,99)}`;
+    const eml=`${usr}@yopmail.com`,url=`https://yopmail.com/fr/?login=${encodeURIComponent(usr)}`;
+    const d=new Date(uApi.dob.date);
+    const dob=`${String(d.getUTCDate()).padStart(2,"0")}/${String(d.getUTCMonth()+1).padStart(2,"0")}/${d.getUTCFullYear()}`;
+    const street=`${uApi.location.street.number} ${uApi.location.street.name}`;
+    const adr=`${street}, ${uApi.location.postcode} ${uApi.location.city}, ${countryLabel}`;
+    cur=[
+      ["Nom",`${fn} ${ln}`],
+      ["Pseudo",usr],
+      ["Email YOPmail",eml,[["Ouvrir",url]],true],
+      ["Naissance",dob],
+      ["Adresse",adr],
+      ["Téléphone","Choisir un numéro sur un site",PHONE_SITES,false],
+      ["Carte bancaire","Générer sur VCC Generator",CARD_SITES,false],
+      ["Mot de passe",pwd()]
+    ];
+    curMeta={country:countryLabel,nat,gender:gender.value,inboxUrl:url,cardGeneratorUrl:"https://www.vccgenerator.org/fr/"};
+    ym.href=url;
+    renderProfileList(cur);
+    hist=[{n:`${fn} ${ln}`,e:eml,f:cur,m:curMeta},...hist].slice(0,5);
+    renderH();
+    st.textContent=`Profil généré • ${countryLabel}`;
+  }catch(e){
+    st.textContent="API indisponible — réessaie avec Créer.";
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+function renderH(){
+  const el=document.getElementById("hist");el.innerHTML=hist.length?"":"<div class='lbl' style='padding:10px 0'>Vide</div>";
+  hist.forEach(x=>{
+    const d=document.createElement("div");d.className="hrow";
+    d.innerHTML=`<div><b>${x.n}</b><div class="lbl">${x.e}</div></div>`;
+    const b=document.createElement("button");b.className="mini";b.type="button";b.textContent="Charger";
+    b.onclick=()=>{
+      cur=x.f;
+      if(x.m)curMeta=x.m;
+      const m=x.f.find(i=>i[0]==="Email YOPmail"&&i[2]?.[0]?.[1]);
+      if(m)ym.href=m[2][0][1];
+      renderProfileList(x.f);
+      showToast("Profil chargé");
+    };
+    d.appendChild(b);el.appendChild(d);
+  });
+}
+function clrH(){hist=[];renderH();showToast("Historique vidé")}
+
+function getExportEntries(){
+  return cur.filter(i=>i[3]!==false).map(([k,v])=>[k,v]);
+}
+function csvCell(v){
+  return `"${String(v).replace(/"/g,'""')}"`;
+}
+function yamlVal(v){
+  return `"${String(v).replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n")}"`;
+}
+function buildPayload(fmt){
+  const entries=getExportEntries();
+  if(fmt==="json"){
+    const obj={
+      meta:{...curMeta,generatedAt:new Date().toISOString()},
+      profile:Object.fromEntries(entries)
+    };
+    return {content:JSON.stringify(obj,null,2),mime:"application/json;charset=utf-8",ext:"json"};
+  }
+  if(fmt==="csv"){
+    const lines=["champ,valeur",...entries.map(([k,v])=>`${csvCell(k)},${csvCell(v)}`)];
+    return {content:lines.join("\n"),mime:"text/csv;charset=utf-8",ext:"csv"};
+  }
+  if(fmt==="md"){
+    const lines=["# Profil généré","",...entries.map(([k,v])=>`- **${k}** : \`${String(v).replace(/`/g,"\\`")}\``)];
+    return {content:lines.join("\n"),mime:"text/markdown;charset=utf-8",ext:"md"};
+  }
+  if(fmt==="yaml"){
+    const lines=["profile:",...entries.map(([k,v])=>`  ${sl(k)||"champ"}: ${yamlVal(v)}`)];
+    return {content:lines.join("\n"),mime:"text/yaml;charset=utf-8",ext:"yaml"};
+  }
+  return {content:entries.map(([k,v])=>`${k} : ${v}`).join("\n"),mime:"text/plain;charset=utf-8",ext:"txt"};
+}
+function dlFormat(fmt){
+  if(!cur.length)return;
+  const {content,mime,ext}=buildPayload(fmt);
+  const blobUrl=URL.createObjectURL(new Blob([content],{type:mime}));
+  const a=document.createElement("a");
+  a.href=blobUrl;
+  a.download=`profil.${ext}`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(blobUrl),1000);
+  showToast(`Export .${ext.toUpperCase()} lancé`);
+}
+function copyAll(b){cp(buildPayload("txt").content,b,"Tout copié !")}
+
+gen();
+</script>
+</body>
+</html>
